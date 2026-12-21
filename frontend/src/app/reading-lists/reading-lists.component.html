@@ -1,0 +1,55 @@
+<div class="reading-lists">
+  <h2>Listas de lectura</h2>
+
+  <div class="form-bar">
+    <mat-form-field appearance="outline" class="name-field">
+      <mat-label>{{ editing ? 'Nuevo nombre de la lista' : 'Nombre de la nueva lista' }}</mat-label>
+      <input matInput [formControl]="name" (keyup.enter)="save()" />
+    </mat-form-field>
+
+    <button mat-flat-button color="primary" (click)="save()" [disabled]="name.invalid || saving">
+      <mat-icon>{{ editing ? 'save' : 'add' }}</mat-icon>
+      {{ editing ? 'Guardar cambios' : 'Crear lista' }}
+    </button>
+
+    <button mat-button *ngIf="editing" (click)="cancelEdit()">Cancelar</button>
+  </div>
+
+  <div class="center" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <p *ngIf="!loading && lists.length === 0">Todavía no tenés listas de lectura.</p>
+
+  <table mat-table [dataSource]="lists" class="mat-elevation-z2" *ngIf="!loading && lists.length > 0">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>ID</th>
+      <td mat-cell *matCellDef="let list">{{ list.id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let list">{{ list.name }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="newsCount">
+      <th mat-header-cell *matHeaderCellDef>Noticias</th>
+      <td mat-cell *matCellDef="let list">{{ list.newsIds.length }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+      <td mat-cell *matCellDef="let list">
+        <button mat-icon-button (click)="startEdit(list)" aria-label="Renombrar">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" (click)="remove(list)" aria-label="Eliminar">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+</div>

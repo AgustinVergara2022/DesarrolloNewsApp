@@ -1,4 +1,3 @@
-<p>news-search works!</p>
 <div class="news-search">
   <h2>Buscar noticias</h2>
 
@@ -13,6 +12,10 @@
       Buscar
     </button>
   </div>
+
+  <p *ngIf="!isAuthenticated" class="hint">
+    Iniciá sesión para poder agregar noticias a tus listas de lectura.
+  </p>
 
   <div class="center" *ngIf="loading">
     <mat-spinner diameter="40"></mat-spinner>
@@ -32,6 +35,27 @@
       <mat-card-content>
         <p class="content">{{ item.content }}</p>
       </mat-card-content>
+      <mat-card-actions>
+        <button
+          mat-button
+          [matMenuTriggerFor]="listsMenu"
+          [matMenuTriggerData]="{ item: item }"
+          [disabled]="!isAuthenticated || adding"
+        >
+          <mat-icon>playlist_add</mat-icon>
+          Agregar a lista
+        </button>
+      </mat-card-actions>
     </mat-card>
   </div>
+
+  <mat-menu #listsMenu="matMenu">
+    <ng-template matMenuContent let-item="item">
+      <button mat-menu-item *ngFor="let list of lists" (click)="addToList(item, list)">
+        {{ list.name }}
+      </button>
+      <button mat-menu-item disabled *ngIf="lists.length === 0">Todavía no tenés listas</button>
+      <a mat-menu-item routerLink="/reading-lists" *ngIf="lists.length === 0">Crear una lista</a>
+    </ng-template>
+  </mat-menu>
 </div>

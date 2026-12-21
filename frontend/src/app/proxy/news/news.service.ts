@@ -9,6 +9,15 @@ export class NewsService {
   apiName = 'Default';
   
 
+  saveExternal = (input: NewsDto, config?: Partial<Rest.Config>) =>
+    this.restService.request<any, NewsDto>({
+      method: 'POST',
+      url: '/api/app/news/save-external',
+      body: input,
+    },
+    { apiName: this.apiName,...config });
+  
+
   search = (query: string, config?: Partial<Rest.Config>) =>
     this.restService.request<any, NewsDto[]>({
       method: 'POST',

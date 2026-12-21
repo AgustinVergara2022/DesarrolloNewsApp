@@ -22,6 +22,13 @@ function configureRoutes(routesService: RoutesService) {
         order: 2,
         layout: eLayoutType.application,
       },
+      {
+        path: '/reading-lists',
+        name: 'Listas de lectura',
+        iconClass: 'fas fa-list',
+        order: 3,
+        layout: eLayoutType.application,
+      },
     ]);
   };
 }

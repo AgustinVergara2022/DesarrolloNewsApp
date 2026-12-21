@@ -26,6 +26,7 @@ const routes: Routes = [
       import('@abp/ng.setting-management').then(m => m.SettingManagementModule.forLazy()),
   },
   { path: 'news-search', loadChildren: () => import('./news-search/news-search.module').then(m => m.NewsSearchModule) },
+  { path: 'reading-lists', loadChildren: () => import('./reading-lists/reading-lists.module').then(m => m.ReadingListsModule) },
 ];
 
 @NgModule({
