@@ -1,0 +1,37 @@
+<p>news-search works!</p>
+<div class="news-search">
+  <h2>Buscar noticias</h2>
+
+  <div class="search-bar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Palabra clave</mat-label>
+      <input matInput [formControl]="query" (keyup.enter)="search()" />
+    </mat-form-field>
+
+    <button mat-flat-button color="primary" (click)="search()" [disabled]="query.invalid || loading">
+      <mat-icon>search</mat-icon>
+      Buscar
+    </button>
+  </div>
+
+  <div class="center" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <p *ngIf="searched && !loading && news.length === 0">No se encontraron noticias.</p>
+
+  <div class="results" *ngIf="!loading">
+    <mat-card *ngFor="let item of news" class="news-card">
+      <mat-card-header>
+        <mat-card-title>{{ item.title }}</mat-card-title>
+        <mat-card-subtitle>
+          {{ item.author || 'Autor desconocido' }}
+          <span *ngIf="item.publishedAt"> · {{ item.publishedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="content">{{ item.content }}</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

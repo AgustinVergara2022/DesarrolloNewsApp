@@ -31,6 +31,30 @@ namespace NewsApp.ReadingLists
             _logger = logger;
         }
 
+        public async Task<List<ReadingListDto>> GetListAsync()
+        {
+            if (CurrentUser.Id == null)
+            {
+                throw new AbpAuthorizationException("Authentication is required.");
+            }
+
+            var currentUserId = CurrentUser.Id.Value;
+            var db = await _dbContextProvider.GetDbContextAsync();
+
+            var lists = await db.ReadingLists
+                .Include(r => r.Items)
+                .Where(r => r.OwnerUserId == currentUserId)
+                .OrderBy(r => r.Id)
+                .ToListAsync();
+
+            return lists.Select(l => new ReadingListDto
+            {
+                Id = l.Id,
+                Name = l.Name,
+                OwnerUserId = l.OwnerUserId,
+                NewsIds = l.Items.OrderBy(i => i.Order).Select(i => i.NewsId).ToList()
+            }).ToList();
+        }
         public async Task<ReadingListDto> CreateAsync(CreateUpdateReadingListDto input)
         {
             var ownerId = CurrentUser.Id ?? Guid.Empty;
