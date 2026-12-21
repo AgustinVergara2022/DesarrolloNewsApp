@@ -46,6 +46,9 @@
         <button mat-icon-button color="warn" (click)="remove(list)" aria-label="Eliminar">
           <mat-icon>delete</mat-icon>
         </button>
+                <button mat-icon-button [routerLink]="['/reading-lists', list.id]" aria-label="Ver noticias">
+          <mat-icon>visibility</mat-icon>
+        </button>
       </td>
     </ng-container>
 

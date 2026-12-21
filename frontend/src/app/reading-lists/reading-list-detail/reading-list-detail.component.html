@@ -1,0 +1,29 @@
+<div class="detail">
+  <button mat-button routerLink="/reading-lists">
+    <mat-icon>arrow_back</mat-icon>
+    Volver a mis listas
+  </button>
+
+  <h2>{{ listName }}</h2>
+
+  <div class="center" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <p *ngIf="!loading && news.length === 0">Esta lista todavía no tiene noticias.</p>
+
+  <div class="results" *ngIf="!loading">
+    <mat-card *ngFor="let item of news">
+      <mat-card-header>
+        <mat-card-title>{{ item.title }}</mat-card-title>
+        <mat-card-subtitle>
+          {{ item.author || 'Autor desconocido' }}
+          <span *ngIf="item.publishedAt"> · {{ item.publishedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="content">{{ item.content }}</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

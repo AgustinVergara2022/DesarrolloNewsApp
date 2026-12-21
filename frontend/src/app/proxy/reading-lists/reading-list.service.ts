@@ -1,6 +1,7 @@
 import type { CreateUpdateReadingListDto, ReadingListDto } from './models';
 import { RestService, Rest } from '@abp/ng.core';
 import { Injectable } from '@angular/core';
+import type { NewsDto } from '../news/models';
 
 @Injectable({
   providedIn: 'root',
@@ -38,6 +39,14 @@ export class ReadingListService {
     this.restService.request<any, ReadingListDto[]>({
       method: 'GET',
       url: '/api/app/reading-list',
+    },
+    { apiName: this.apiName,...config });
+  
+
+  getNews = (id: number, config?: Partial<Rest.Config>) =>
+    this.restService.request<any, NewsDto[]>({
+      method: 'GET',
+      url: `/api/app/reading-list/${id}/news`,
     },
     { apiName: this.apiName,...config });
   

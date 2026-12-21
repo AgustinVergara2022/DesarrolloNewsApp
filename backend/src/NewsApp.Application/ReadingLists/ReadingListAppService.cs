@@ -12,6 +12,7 @@ using Volo.Abp.EntityFrameworkCore;
 using Volo.Abp.Users;
 using Volo.Abp.Authorization;
 using Volo.Abp;
+using NewsApp.News;
 
 namespace NewsApp.ReadingLists
 {
@@ -54,6 +55,52 @@ namespace NewsApp.ReadingLists
                 OwnerUserId = l.OwnerUserId,
                 NewsIds = l.Items.OrderBy(i => i.Order).Select(i => i.NewsId).ToList()
             }).ToList();
+        }
+
+        public async Task<List<NewsDto>> GetNewsAsync(int id)
+        {
+            if (CurrentUser.Id == null)
+            {
+                throw new AbpAuthorizationException("Authentication is required.");
+            }
+
+            var db = await _dbContextProvider.GetDbContextAsync();
+
+            var list = await db.ReadingLists
+                .Include(r => r.Items)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (list == null)
+            {
+                throw new UserFriendlyException($"ReadingList with id {id} not found.");
+            }
+
+            if (list.OwnerUserId != CurrentUser.Id.Value)
+            {
+                throw new AbpAuthorizationException("You are not allowed to view this reading list.");
+            }
+
+            var orderedIds = list.Items.OrderBy(i => i.Order).Select(i => i.NewsId).ToList();
+            var news = await db.News.Where(n => orderedIds.Contains(n.Id)).ToListAsync();
+
+            var result = new List<NewsDto>();
+            foreach (var newsId in orderedIds)
+            {
+                var n = news.FirstOrDefault(x => x.Id == newsId);
+                if (n != null)
+                {
+                    result.Add(new NewsDto
+                    {
+                        Id = n.Id,
+                        Title = n.Title,
+                        Content = n.Content,
+                        Author = n.Author,
+                        PublishedAt = n.PublishedAt
+                    });
+                }
+            }
+
+            return result;
         }
         public async Task<ReadingListDto> CreateAsync(CreateUpdateReadingListDto input)
         {
