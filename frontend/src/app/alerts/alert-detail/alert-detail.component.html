@@ -1,0 +1,33 @@
+<div class="detail">
+  <button mat-button routerLink="/alerts">
+    <mat-icon>arrow_back</mat-icon>
+    Volver a mis alertas
+  </button>
+
+  <h2>Noticias detectadas para "{{ keyword }}"</h2>
+
+  <div class="center" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <p *ngIf="!loading && news.length === 0">
+    Todavía no se detectaron noticias para esta alerta. El proceso automático las busca cada pocos segundos.
+  </p>
+
+  <div class="results" *ngIf="!loading">
+    <mat-card *ngFor="let item of news">
+      <mat-card-header>
+        <mat-card-title>{{ item.title }}</mat-card-title>
+        <mat-card-subtitle *ngIf="item.publishedAt">
+          {{ item.publishedAt | date: 'dd/MM/yyyy HH:mm' }}
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-actions *ngIf="item.url">
+        <a mat-button [href]="item.url" target="_blank" rel="noopener noreferrer">
+          <mat-icon>open_in_new</mat-icon>
+          Leer artículo
+        </a>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

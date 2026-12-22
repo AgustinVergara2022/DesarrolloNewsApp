@@ -14,7 +14,7 @@ export class AlertsComponent implements OnInit {
   keyword = new FormControl('', { nonNullable: true, validators: [Validators.required] });
 
   items: AlertNotificationDto[] = [];
-  displayedColumns = ['id', 'keyword', 'userEmail', 'lastSeenPublishedAt'];
+  displayedColumns = ['id', 'keyword', 'userEmail', 'lastSeenPublishedAt', 'actions'];
 
   loading = false;
   saving = false;
@@ -48,5 +48,16 @@ export class AlertsComponent implements OnInit {
         this.snackBar.open(`Alerta creada para "${text}"`, 'Cerrar', { duration: 3000 });
         this.load();
       });
+  }
+
+  remove(item: AlertNotificationDto): void {
+    if (!confirm(`¿Eliminar la alerta "${item.keyword}" y sus noticias detectadas?`)) {
+      return;
+    }
+
+    this.alertService.delete(item.id).subscribe(() => {
+      this.snackBar.open('Alerta eliminada', 'Cerrar', { duration: 3000 });
+      this.load();
+    });
   }
 }

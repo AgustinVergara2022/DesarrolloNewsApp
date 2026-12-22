@@ -3,16 +3,22 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Volo.Abp;
 using Volo.Abp.Application.Services;
+using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Repositories;
 
 public class AlertAppService : ApplicationService
 {
     private readonly IRepository<Alert, int> _alertRepository;
+    private readonly IRepository<AlertNotification, int> _notificationRepository;
 
-    public AlertAppService(IRepository<Alert, int> alertRepository)
+    public AlertAppService(
+        IRepository<Alert, int> alertRepository,
+        IRepository<AlertNotification, int> notificationRepository)
     {
         _alertRepository = alertRepository;
+        _notificationRepository = notificationRepository;
     }
 
     public async Task CreateAsync(string keyword)
@@ -31,16 +37,77 @@ public class AlertAppService : ApplicationService
         await _alertRepository.InsertAsync(alert, autoSave: true);
     }
 
+    // Devuelve las alertas del usuario logueado (antes devolvía las de todos)
     public async Task<List<AlertNotificationDto>> GetNotificationsAsync()
     {
-        var alerts = await _alertRepository.GetListAsync();
+        if (CurrentUser.Id == null)
+        {
+            throw new AbpAuthorizationException("Authentication is required.");
+        }
 
-        return alerts.Select(a => new AlertNotificationDto
+        var userId = CurrentUser.Id.Value;
+        var alerts = await _alertRepository.GetListAsync(a => a.UserId == userId);
+
+        return alerts.OrderBy(a => a.Id).Select(a => new AlertNotificationDto
         {
             Id = a.Id,
             Keyword = a.Keyword,
             LastSeenPublishedAt = a.LastSeenPublishedAt,
             UserEmail = a.UserEmail
         }).ToList();
+    }
+
+    // Noticias detectadas por el worker para una alerta
+    public async Task<List<AlertNewsDto>> GetNewsAsync(int id)
+    {
+        await GetOwnedAlertAsync(id);
+
+        var items = await _notificationRepository.GetListAsync(n => n.AlertId == id);
+
+        return items
+            .OrderByDescending(n => n.PublishedAt)
+            .Select(n => new AlertNewsDto
+            {
+                Id = n.Id,
+                AlertId = n.AlertId,
+                Title = n.Title,
+                Url = n.Url,
+                PublishedAt = n.PublishedAt
+            }).ToList();
+    }
+
+    // Borra la alerta y sus notificaciones (solo el dueño)
+    public async Task DeleteAsync(int id)
+    {
+        var alert = await GetOwnedAlertAsync(id);
+
+        var notifications = await _notificationRepository.GetListAsync(n => n.AlertId == id);
+        if (notifications.Any())
+        {
+            await _notificationRepository.DeleteManyAsync(notifications);
+        }
+
+        await _alertRepository.DeleteAsync(alert, autoSave: true);
+    }
+
+    private async Task<Alert> GetOwnedAlertAsync(int id)
+    {
+        if (CurrentUser.Id == null)
+        {
+            throw new AbpAuthorizationException("Authentication is required.");
+        }
+
+        var alert = await _alertRepository.FindAsync(id);
+        if (alert == null)
+        {
+            throw new UserFriendlyException($"Alert with id {id} not found.");
+        }
+
+        if (alert.UserId != CurrentUser.Id.Value)
+        {
+            throw new AbpAuthorizationException("You are not allowed to access this alert.");
+        }
+
+        return alert;
     }
 }

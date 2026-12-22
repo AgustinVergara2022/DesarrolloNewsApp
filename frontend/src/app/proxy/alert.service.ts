@@ -1,4 +1,4 @@
-import type { AlertNotificationDto } from './alerts/models';
+import type { AlertNewsDto, AlertNotificationDto } from './alerts/models';
 import { RestService, Rest } from '@abp/ng.core';
 import { Injectable } from '@angular/core';
 
@@ -14,6 +14,22 @@ export class AlertService {
       method: 'POST',
       url: '/api/app/alert',
       params: { keyword },
+    },
+    { apiName: this.apiName,...config });
+  
+
+  delete = (id: number, config?: Partial<Rest.Config>) =>
+    this.restService.request<any, void>({
+      method: 'DELETE',
+      url: `/api/app/alert/${id}`,
+    },
+    { apiName: this.apiName,...config });
+  
+
+  getNews = (id: number, config?: Partial<Rest.Config>) =>
+    this.restService.request<any, AlertNewsDto[]>({
+      method: 'GET',
+      url: `/api/app/alert/${id}/news`,
     },
     { apiName: this.apiName,...config });
   
