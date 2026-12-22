@@ -22,15 +22,10 @@ namespace NewsApp.EntityFrameworkCore.Services
             // PRUEBA: consultamos sin el parámetro "from".
             var url = $"everything?q={Uri.EscapeDataString(query)}&pageSize=20&sortBy=publishedAt";
 
-            Console.WriteLine("URL NewsAPI: " + url);
-
             var response = await _http.GetAsync(url);
 
             var responseBody = await response.Content.ReadAsStringAsync();
 
-            Console.WriteLine($"URL final: {response.RequestMessage?.RequestUri}");
-            Console.WriteLine($"Status: {(int)response.StatusCode} {response.StatusCode}");
-            Console.WriteLine($"Response: {responseBody}");
 
             if (!response.IsSuccessStatusCode)
             {

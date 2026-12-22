@@ -8,7 +8,6 @@ using NewsApp.News;
 using Volo.Abp.Application.Services;
 using Microsoft.Extensions.Logging;
 using Google.Api;
-using System.Net.Http;
 using Microsoft.Extensions.DependencyInjection;
 
 
@@ -57,7 +56,15 @@ namespace NewsApp.News
             {
                 var err = await response.Content.ReadAsStringAsync();
                 _logger.LogWarning("External news API returned {Status}: {Body}", response.StatusCode, err);
-                throw new Volo.Abp.UserFriendlyException("No se pudo consultar NewsAPI en este momento. Si el problema persiste, puede haberse agotado el cupo diario del plan gratuito.");
+
+                if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+                {
+                    throw new Volo.Abp.UserFriendlyException(
+                        "Se agotó el cupo de consultas de NewsAPI (plan gratuito). Probá de nuevo más tarde.");
+                }
+
+                throw new Volo.Abp.UserFriendlyException(
+                    "No se pudo consultar NewsAPI en este momento. Probá de nuevo más tarde.");
             }
 
             var content = await response.Content.ReadAsStringAsync();
