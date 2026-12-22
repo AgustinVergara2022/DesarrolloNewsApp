@@ -35,7 +35,8 @@ namespace NewsApp.EntityFrameworkCore.BackgroundWorkers
             _logger = logger;
             _unitOfWorkManager = unitOfWorkManager;
 
-            Timer.Period = 30 * 1000;
+            Timer.Period = 60 * 60 * 1000; // 60 minutos
+            Timer.RunOnStart = true;
         }
 
         protected override async Task DoWorkAsync(

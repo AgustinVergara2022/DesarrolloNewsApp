@@ -57,7 +57,7 @@ namespace NewsApp.News
             {
                 var err = await response.Content.ReadAsStringAsync();
                 _logger.LogWarning("External news API returned {Status}: {Body}", response.StatusCode, err);
-                throw new ApplicationException($"External news API error: {response.StatusCode}");
+                throw new Volo.Abp.UserFriendlyException("No se pudo consultar NewsAPI en este momento. Si el problema persiste, puede haberse agotado el cupo diario del plan gratuito.");
             }
 
             var content = await response.Content.ReadAsStringAsync();

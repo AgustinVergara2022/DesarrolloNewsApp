@@ -20,7 +20,7 @@ namespace NewsApp.EntityFrameworkCore.Services
             DateTime? from = null)
         {
             // PRUEBA: consultamos sin el parámetro "from".
-            var url = $"everything?q={Uri.EscapeDataString(query)}&pageSize=5&sortBy=publishedAt";
+            var url = $"everything?q={Uri.EscapeDataString(query)}&pageSize=20&sortBy=publishedAt";
 
             Console.WriteLine("URL NewsAPI: " + url);
 
