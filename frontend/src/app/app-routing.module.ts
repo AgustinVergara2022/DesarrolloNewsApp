@@ -26,11 +26,26 @@ const routes: Routes = [
     loadChildren: () =>
       import('@abp/ng.setting-management').then(m => m.SettingManagementModule.forLazy()),
   },
-  { path: 'news-search', loadChildren: () => import('./news-search/news-search.module').then(m => m.NewsSearchModule) },
-  { path: 'reading-lists', loadChildren: () => import('./reading-lists/reading-lists.module').then(m => m.ReadingListsModule) },
-  { path: 'alerts', loadChildren: () => import('./alerts/alerts.module').then(m => m.AlertsModule) },
-  { path: 'stats', loadChildren: () => import('./stats/stats.module').then(m => m.StatsModule) },
-    { path: 'alerts', canActivate: [AuthGuard], loadChildren: () => import('./alerts/alerts.module').then(m => m.AlertsModule) }
+  {
+    path: 'news-search',
+    loadChildren: () => import('./news-search/news-search.module').then(m => m.NewsSearchModule),
+  },
+  {
+    path: 'reading-lists',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./reading-lists/reading-lists.module').then(m => m.ReadingListsModule),
+  },
+  {
+    path: 'alerts',
+    canActivate: [AuthGuard],
+    loadChildren: () => import('./alerts/alerts.module').then(m => m.AlertsModule),
+  },
+  {
+    path: 'stats',
+    canActivate: [AuthGuard],
+    loadChildren: () => import('./stats/stats.module').then(m => m.StatsModule),
+  },
 ];
 
 @NgModule({
