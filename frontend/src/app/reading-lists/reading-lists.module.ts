@@ -10,6 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
+import { MatDialogModule } from '@angular/material/dialog';
 
 import { ReadingListsComponent } from './reading-lists.component';
 import { ReadingListDetailComponent } from './reading-list-detail/reading-list-detail.component';
@@ -31,6 +32,7 @@ import { ReadingListDetailComponent } from './reading-list-detail/reading-list-d
     MatProgressSpinnerModule,
     MatSnackBarModule,
     MatTableModule,
+    MatDialogModule,
   ],
 })
 export class ReadingListsModule {}

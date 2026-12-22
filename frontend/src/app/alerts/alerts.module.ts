@@ -13,6 +13,7 @@ import { MatTableModule } from '@angular/material/table';
 
 import { AlertsComponent } from './alerts.component';
 import { AlertDetailComponent } from './alert-detail/alert-detail.component';
+import { MatDialogModule } from '@angular/material/dialog';
 
 @NgModule({
   declarations: [AlertsComponent, AlertDetailComponent],
@@ -31,6 +32,7 @@ import { AlertDetailComponent } from './alert-detail/alert-detail.component';
     MatProgressSpinnerModule,
     MatSnackBarModule,
     MatTableModule,
+    MatDialogModule,
   ],
 })
 export class AlertsModule {}

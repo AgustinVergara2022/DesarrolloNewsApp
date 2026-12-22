@@ -23,8 +23,10 @@
 
   <p *ngIf="searched && !loading && news.length === 0">No se encontraron noticias.</p>
 
+  <p class="summary" *ngIf="!loading && news.length > 0">{{ news.length }} resultados</p>
+
   <div class="results" *ngIf="!loading">
-    <mat-card *ngFor="let item of news" class="news-card">
+    <mat-card *ngFor="let item of pagedNews" class="news-card">
       <mat-card-header>
         <mat-card-title>{{ item.title }}</mat-card-title>
         <mat-card-subtitle>
@@ -48,6 +50,16 @@
       </mat-card-actions>
     </mat-card>
   </div>
+
+  <mat-paginator
+    *ngIf="!loading && news.length > pageSize"
+    [length]="news.length"
+    [pageSize]="pageSize"
+    [pageIndex]="pageIndex"
+    [hidePageSize]="true"
+    [showFirstLastButtons]="true"
+    (page)="onPage($event)"
+  ></mat-paginator>
 
   <mat-menu #listsMenu="matMenu">
     <ng-template matMenuContent let-item="item">

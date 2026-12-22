@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { finalize } from 'rxjs/operators';
+import { MatDialog } from '@angular/material/dialog';
+import { filter, finalize, switchMap } from 'rxjs/operators';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { AlertService } from '../proxy/alert.service';
 import { AlertNotificationDto } from '../proxy/alerts/models';
 
@@ -19,7 +21,7 @@ export class AlertsComponent implements OnInit {
   loading = false;
   saving = false;
 
-  constructor(private alertService: AlertService, private snackBar: MatSnackBar) {}
+  constructor(private alertService: AlertService, private snackBar: MatSnackBar, private dialog: MatDialog) {}
 
   ngOnInit(): void {
     this.load();
@@ -50,14 +52,22 @@ export class AlertsComponent implements OnInit {
       });
   }
 
-  remove(item: AlertNotificationDto): void {
-    if (!confirm(`¿Eliminar la alerta "${item.keyword}" y sus noticias detectadas?`)) {
-      return;
-    }
-
-    this.alertService.delete(item.id).subscribe(() => {
-      this.snackBar.open('Alerta eliminada', 'Cerrar', { duration: 3000 });
-      this.load();
-    });
+    remove(item: AlertNotificationDto): void {
+    this.dialog
+      .open(ConfirmDialogComponent, {
+        data: {
+          title: 'Eliminar alerta',
+          message: `¿Eliminar la alerta "${item.keyword}" y sus noticias detectadas?`,
+        },
+      })
+      .afterClosed()
+      .pipe(
+        filter(confirmed => !!confirmed),
+        switchMap(() => this.alertService.delete(item.id))
+      )
+      .subscribe(() => {
+        this.snackBar.open('Alerta eliminada', 'Cerrar', { duration: 3000 });
+        this.load();
+      });
   }
 }

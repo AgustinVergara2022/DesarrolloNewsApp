@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { ConfigStateService } from '@abp/ng.core';
+import { PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { of } from 'rxjs';
 import { finalize, switchMap } from 'rxjs/operators';
 import { NewsExternalService } from '../proxy/news/news-external.service';
 import { NewsService } from '../proxy/news/news.service';
@@ -16,7 +18,11 @@ import { ReadingListDto } from '../proxy/reading-lists/models';
 })
 export class NewsSearchComponent implements OnInit {
   query = new FormControl('', { nonNullable: true, validators: [Validators.required] });
-  pageSize = 20;
+
+  // Una sola consulta a NewsAPI trae hasta 50 noticias; la paginación es local.
+  fetchSize = 50;
+  pageSize = 10;
+  pageIndex = 0;
 
   news: NewsDto[] = [];
   lists: ReadingListDto[] = [];
@@ -36,6 +42,11 @@ export class NewsSearchComponent implements OnInit {
     return !!this.config.getDeep('currentUser.isAuthenticated');
   }
 
+  get pagedNews(): NewsDto[] {
+    const start = this.pageIndex * this.pageSize;
+    return this.news.slice(start, start + this.pageSize);
+  }
+
   ngOnInit(): void {
     if (this.isAuthenticated) {
       this.readingListService.getList().subscribe(result => (this.lists = result));
@@ -49,13 +60,19 @@ export class NewsSearchComponent implements OnInit {
     }
 
     this.loading = true;
+    this.pageIndex = 0;
     this.newsExternalService
-      .searchExternal(text, this.pageSize)
+      .searchExternal(text, this.fetchSize)
       .pipe(finalize(() => (this.loading = false)))
       .subscribe(result => {
-        this.news = result;
+        this.news = result.map(n => ({ ...n, content: this.cleanText(n.content) }));
         this.searched = true;
       });
+  }
+
+  onPage(event: PageEvent): void {
+    this.pageIndex = event.pageIndex;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   addToList(item: NewsDto, list: ReadingListDto): void {
@@ -64,11 +81,31 @@ export class NewsSearchComponent implements OnInit {
     this.newsService
       .saveExternal(item)
       .pipe(
-        switchMap(saved => this.readingListService.addNews(list.id, saved.id)),
+        switchMap(saved =>
+          list.newsIds.includes(saved.id)
+            ? of<ReadingListDto | null>(null) // ya estaba: no hace falta llamar a addNews
+            : this.readingListService.addNews(list.id, saved.id)
+        ),
         finalize(() => (this.adding = false))
       )
-      .subscribe(() => {
+      .subscribe(updated => {
+        if (!updated) {
+          this.snackBar.open(`Esa noticia ya estaba en "${list.name}"`, 'Cerrar', { duration: 3000 });
+          return;
+        }
+
+        // Mantener actualizada la copia local de las listas
+        this.lists = this.lists.map(l => (l.id === updated.id ? updated : l));
         this.snackBar.open(`Noticia agregada a "${list.name}"`, 'Cerrar', { duration: 3000 });
       });
+  }
+
+  // Quita la marca "[+1234 chars]" de NewsAPI, restos de HTML y espacios de más
+  private cleanText(text?: string): string {
+    return (text ?? '')
+      .replace(/\s*\[\+\d+\s*chars\]\s*$/i, '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 }

@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
-import { finalize } from 'rxjs/operators';
+import { MatDialog } from '@angular/material/dialog';
+import { filter, finalize, switchMap } from 'rxjs/operators';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { ReadingListService } from '../proxy/reading-lists/reading-list.service';
 import { ReadingListDto } from '../proxy/reading-lists/models';
 
@@ -19,7 +21,7 @@ export class ReadingListsComponent implements OnInit {
   saving = false;
   editing: ReadingListDto | null = null;
 
-  constructor(private readingListService: ReadingListService) {}
+  constructor(private readingListService: ReadingListService, private dialog: MatDialog) {}
 
   ngOnInit(): void {
     this.load();
@@ -61,10 +63,16 @@ export class ReadingListsComponent implements OnInit {
     this.name.reset('');
   }
 
-  remove(list: ReadingListDto): void {
-    if (!confirm(`¿Eliminar la lista "${list.name}"?`)) {
-      return;
-    }
-    this.readingListService.delete(list.id).subscribe(() => this.load());
+    remove(list: ReadingListDto): void {
+    this.dialog
+      .open(ConfirmDialogComponent, {
+        data: { title: 'Eliminar lista', message: `¿Eliminar la lista "${list.name}"?` },
+      })
+      .afterClosed()
+      .pipe(
+        filter(confirmed => !!confirmed),
+        switchMap(() => this.readingListService.delete(list.id))
+      )
+      .subscribe(() => this.load());
   }
 }

@@ -14,6 +14,12 @@
   flex: 1;
 }
 
+.hint,
+.summary {
+  opacity: 0.7;
+  margin: 0 0 0.75rem;
+}
+
 .center {
   display: flex;
   justify-content: center;
@@ -26,9 +32,26 @@
   gap: 1rem;
 }
 
+.news-card {
+  mat-card-title {
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
+
+  mat-card-subtitle {
+    margin-top: 0.25rem;
+  }
+}
+
 .content {
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  line-height: 1.6;
+  margin: 0.75rem 0 0;
+}
+
+mat-paginator {
+  margin-top: 1rem;
 }
