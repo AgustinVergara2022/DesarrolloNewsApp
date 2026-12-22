@@ -7,7 +7,7 @@ using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp;
 using Volo.Abp.Authorization;
-
+using Microsoft.AspNetCore.Authorization;
 
 
 namespace NewsApp.News
@@ -42,6 +42,7 @@ namespace NewsApp.News
         }
 
         // Guarda una noticia elegida desde la búsqueda externa (o reutiliza una igual) y devuelve su Id real
+        [Authorize]
         public async Task<NewsDto> SaveExternalAsync(NewsDto input)
         {
             if (!CurrentUser.IsAuthenticated)

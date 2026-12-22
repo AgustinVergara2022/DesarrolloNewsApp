@@ -7,7 +7,9 @@ using Volo.Abp;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Repositories;
+using Microsoft.AspNetCore.Authorization;
 
+[Authorize]
 public class AlertAppService : ApplicationService
 {
     private readonly IRepository<Alert, int> _alertRepository;

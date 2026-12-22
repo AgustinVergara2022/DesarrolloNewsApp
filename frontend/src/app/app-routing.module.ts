@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { AuthGuard } from '@abp/ng.core';
 
 const routes: Routes = [
   {
@@ -29,6 +30,7 @@ const routes: Routes = [
   { path: 'reading-lists', loadChildren: () => import('./reading-lists/reading-lists.module').then(m => m.ReadingListsModule) },
   { path: 'alerts', loadChildren: () => import('./alerts/alerts.module').then(m => m.AlertsModule) },
   { path: 'stats', loadChildren: () => import('./stats/stats.module').then(m => m.StatsModule) },
+    { path: 'alerts', canActivate: [AuthGuard], loadChildren: () => import('./alerts/alerts.module').then(m => m.AlertsModule) }
 ];
 
 @NgModule({

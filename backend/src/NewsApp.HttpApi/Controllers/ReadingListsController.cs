@@ -1,10 +1,12 @@
 ﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using NewsApp.ReadingLists;
-
+using Microsoft.AspNetCore.Authorization;
 namespace NewsApp.Controllers
 {
+    [Authorize]
     [Route("api/reading-lists")]
+
     public class ReadingListsController : NewsAppController
     {
         private readonly IReadingListAppService _service;

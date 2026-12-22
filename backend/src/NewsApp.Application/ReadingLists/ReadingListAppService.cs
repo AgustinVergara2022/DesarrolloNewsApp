@@ -13,9 +13,11 @@ using Volo.Abp.Users;
 using Volo.Abp.Authorization;
 using Volo.Abp;
 using NewsApp.News;
+using Microsoft.AspNetCore.Authorization;
 
 namespace NewsApp.ReadingLists
 {
+    [Authorize]
     public class ReadingListAppService : ApplicationService, IReadingListAppService
     {
         private readonly IRepository<ReadingList, int> _readingListRepository;
