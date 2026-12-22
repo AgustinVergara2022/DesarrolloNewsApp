@@ -271,5 +271,48 @@ namespace NewsApp.ReadingLists
                 NewsIds = entity.Items.OrderBy(i => i.Order).Select(i => i.NewsId).ToList()
             };
         }
+        public async Task<ReadingListDto> RemoveNewsAsync(int id, int newsId)
+        {
+            if (CurrentUser.Id == null)
+            {
+                throw new AbpAuthorizationException("Authentication is required.");
+            }
+
+            var db = await _dbContextProvider.GetDbContextAsync();
+
+            var entity = await db.ReadingLists
+                .Include(r => r.Items)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (entity == null)
+            {
+                throw new UserFriendlyException($"ReadingList with id {id} not found.");
+            }
+
+            if (entity.OwnerUserId != CurrentUser.Id.Value)
+            {
+                throw new AbpAuthorizationException("You are not allowed to modify this reading list.");
+            }
+
+            // Si la noticia no está en la lista, no hay nada que quitar
+            var item = entity.Items.FirstOrDefault(i => i.NewsId == newsId);
+            if (item != null)
+            {
+                db.ReadingListItems.Remove(item);
+                await db.SaveChangesAsync();
+            }
+
+            return new ReadingListDto
+            {
+                Id = entity.Id,
+                Name = entity.Name,
+                OwnerUserId = entity.OwnerUserId,
+                NewsIds = entity.Items
+                    .Where(i => i.NewsId != newsId)
+                    .OrderBy(i => i.Order)
+                    .Select(i => i.NewsId)
+                    .ToList()
+            };
+        }
     }
 }

@@ -24,6 +24,12 @@
       <mat-card-content>
         <p class="content">{{ item.content }}</p>
       </mat-card-content>
+      <mat-card-actions>
+        <button mat-button color="warn" (click)="remove(item)" [disabled]="removing">
+          <mat-icon>remove_circle_outline</mat-icon>
+          Quitar de la lista
+        </button>
+      </mat-card-actions>
     </mat-card>
   </div>
 </div>

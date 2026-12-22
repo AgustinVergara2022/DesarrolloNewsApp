@@ -13,5 +13,6 @@ namespace NewsApp.ReadingLists
         Task<ReadingListDto> UpdateAsync(int id, CreateUpdateReadingListDto input);
         Task DeleteAsync(int id);
         Task<ReadingListDto> AddNewsAsync(int id, int newsId);
+        Task<ReadingListDto> RemoveNewsAsync(int id, int newsId);
     }
 }

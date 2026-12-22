@@ -51,6 +51,14 @@ export class ReadingListService {
     { apiName: this.apiName,...config });
   
 
+  removeNews = (id: number, newsId: number, config?: Partial<Rest.Config>) =>
+    this.restService.request<any, ReadingListDto>({
+      method: 'DELETE',
+      url: `/api/app/reading-list/${id}/news/${newsId}`,
+    },
+    { apiName: this.apiName,...config });
+  
+
   update = (id: number, input: CreateUpdateReadingListDto, config?: Partial<Rest.Config>) =>
     this.restService.request<any, ReadingListDto>({
       method: 'PUT',
