@@ -5,4 +5,5 @@ export interface NewsDto {
   content?: string;
   author?: string;
   publishedAt?: string;
+  url?: string;
 }

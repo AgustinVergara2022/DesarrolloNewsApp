@@ -9,11 +9,11 @@ export class NewsExternalService {
   apiName = 'Default';
   
 
-  searchExternal = (query: string, pageSize: number = 20, config?: Partial<Rest.Config>) =>
+  searchExternal = (query: string, pageSize: number = 20, language: string = "en", config?: Partial<Rest.Config>) =>
     this.restService.request<any, NewsDto[]>({
       method: 'POST',
       url: '/api/app/news-external/search-external',
-      params: { query, pageSize },
+      params: { query, pageSize, language },
     },
     { apiName: this.apiName,...config });
 

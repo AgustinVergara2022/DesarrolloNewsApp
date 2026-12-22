@@ -18,6 +18,13 @@ import { ReadingListDto } from '../proxy/reading-lists/models';
 })
 export class NewsSearchComponent implements OnInit {
   query = new FormControl('', { nonNullable: true, validators: [Validators.required] });
+  language = new FormControl('es', { nonNullable: true });
+
+  languages = [
+    { value: 'es', label: 'Español' },
+    { value: 'en', label: 'Inglés' },
+    { value: 'all', label: 'Todos' },
+  ];
 
   // Una sola consulta a NewsAPI trae hasta 50 noticias; la paginación es local.
   fetchSize = 50;
@@ -62,7 +69,7 @@ export class NewsSearchComponent implements OnInit {
     this.loading = true;
     this.pageIndex = 0;
     this.newsExternalService
-      .searchExternal(text, this.fetchSize)
+      .searchExternal(text, this.fetchSize, this.language.value)
       .pipe(finalize(() => (this.loading = false)))
       .subscribe(result => {
         this.news = result.map(n => ({ ...n, content: this.cleanText(n.content) }));

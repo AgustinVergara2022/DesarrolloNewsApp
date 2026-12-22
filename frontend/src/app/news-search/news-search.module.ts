@@ -10,6 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { NewsSearchComponent } from './news-search.component';
 import { SpanishPaginatorIntl } from './spanish-paginator-intl';
@@ -28,6 +29,7 @@ import { SpanishPaginatorIntl } from './spanish-paginator-intl';
     MatMenuModule,
     MatPaginatorModule,
     MatProgressSpinnerModule,
+    MatSelectModule,
     MatSnackBarModule,
   ],
   providers: [{ provide: MatPaginatorIntl, useClass: SpanishPaginatorIntl }],

@@ -6,6 +6,6 @@ namespace NewsApp.News
 {
     public interface INewsExternalAppService : IApplicationService
     {
-        Task<List<NewsDto>> SearchExternalAsync(string query, int pageSize = 20);
+        Task<List<NewsDto>> SearchExternalAsync(string query, int pageSize = 20, string language = "en");
     }
 }

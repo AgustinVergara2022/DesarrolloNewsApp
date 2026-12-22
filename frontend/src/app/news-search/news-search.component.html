@@ -7,6 +7,13 @@
       <input matInput [formControl]="query" (keyup.enter)="search()" />
     </mat-form-field>
 
+    <mat-form-field appearance="outline" class="language-field">
+      <mat-label>Idioma</mat-label>
+      <mat-select [formControl]="language">
+        <mat-option *ngFor="let l of languages" [value]="l.value">{{ l.label }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
     <button mat-flat-button color="primary" (click)="search()" [disabled]="query.invalid || loading">
       <mat-icon>search</mat-icon>
       Buscar
@@ -47,6 +54,16 @@
           <mat-icon>playlist_add</mat-icon>
           Agregar a lista
         </button>
+        <a
+          mat-button
+          *ngIf="item.url"
+          [href]="item.url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <mat-icon>open_in_new</mat-icon>
+          Leer artículo
+        </a>
       </mat-card-actions>
     </mat-card>
   </div>

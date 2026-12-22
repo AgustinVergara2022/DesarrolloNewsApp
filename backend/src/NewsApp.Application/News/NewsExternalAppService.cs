@@ -24,7 +24,8 @@ namespace NewsApp.News
             _logger = logger;
         }
 
-        public async Task<List<NewsDto>> SearchExternalAsync(string query, int pageSize = 20)
+
+        public async Task<List<NewsDto>> SearchExternalAsync(string query, int pageSize = 20, string language = "en")
         {
             if (string.IsNullOrWhiteSpace(query))
             {
@@ -39,7 +40,14 @@ namespace NewsApp.News
                 client.DefaultRequestHeaders.Contains("X-Api-Key")
             );
 
-            var url = $"everything?q={Uri.EscapeDataString(query)}&pageSize={pageSize}&language=en";
+            var url = $"everything?q={Uri.EscapeDataString(query)}&pageSize={pageSize}";
+
+            // Solo se aceptan idiomas conocidos; "all" (o cualquier otro valor) no filtra por idioma
+            var allowedLanguages = new[] { "en", "es" };
+            if (!string.IsNullOrWhiteSpace(language) && allowedLanguages.Contains(language))
+            {
+                url += $"&language={language}";
+            }
 
             HttpResponseMessage response;
             try
@@ -86,7 +94,8 @@ namespace NewsApp.News
                 Title = a.Title ?? string.Empty,
                 Content = a.Content ?? a.Description ?? string.Empty,
                 Author = a.Author,
-                PublishedAt = a.PublishedAtDateTime
+                PublishedAt = a.PublishedAtDateTime,
+                Url = a.Url
             }).ToList();
         }
 
