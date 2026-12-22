@@ -1,0 +1,29 @@
+.stats {
+  padding: 1rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.number {
+  font-size: 2.5rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0;
+}

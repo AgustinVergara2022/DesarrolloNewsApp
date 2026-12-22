@@ -29,6 +29,20 @@ function configureRoutes(routesService: RoutesService) {
         order: 3,
         layout: eLayoutType.application,
       },
+            {
+        path: '/alerts',
+        name: 'Alertas',
+        iconClass: 'fas fa-bell',
+        order: 4,
+        layout: eLayoutType.application,
+      },
+      {
+        path: '/stats',
+        name: 'Estadísticas',
+        iconClass: 'fas fa-chart-bar',
+        order: 5,
+        layout: eLayoutType.application,
+      },
     ]);
   };
 }

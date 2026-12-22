@@ -1,0 +1,25 @@
+.alerts {
+  padding: 1rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.form-bar {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.keyword-field {
+  flex: 1;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+}
+
+table {
+  width: 100%;
+}
