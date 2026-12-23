@@ -67,16 +67,17 @@ cd ..\..
 ```
 
 **Configuración del host.** El archivo `backend/src/NewsApp.HttpApi.Host/appsettings.json` **no se
-versiona** (está en `.gitignore`), así que hay que crearlo localmente. Las claves que lee el código
-son:
+versiona** (está en `.gitignore`). En la misma carpeta hay una plantilla sin secretos,
+`appsettings.example.json`: copiala con el nombre `appsettings.json` y completá los valores
+marcados con `<...>`:
 
-- `ConnectionStrings:Default`
-- `App:SelfUrl` (`https://localhost:44319`), `App:ClientUrl`, `App:CorsOrigins` y
-  `App:RedirectAllowedUrls` (los tres últimos apuntan a `http://localhost:4200`)
-- `AuthServer:Authority` y `AuthServer:SwaggerClientId`
-- `ExternalNewsApi:BaseUrl` (`https://newsapi.org/v2/`)
+```powershell
+copy src\NewsApp.HttpApi.Host\appsettings.example.json src\NewsApp.HttpApi.Host\appsettings.json
+```
 
-El resto del archivo es el que genera la plantilla de ABP.
+Hay que completar `StringEncryption:DefaultPassPhrase` (una cadena aleatoria propia) y
+`Abp:MailKit:SmtpUserName`. La clave de NewsAPI y las credenciales de Gmail **no** van en este
+archivo: se cargan con `dotnet user-secrets`, como se indica arriba.
 
 **Base de datos y ejecución:**
 
@@ -138,9 +139,9 @@ global más nueva de `dotnet ef` no es compatible con un proyecto en .NET 7.
   ignorados por Git. No subir claves, contraseñas ni cadenas de conexión al repositorio. El frontend
   no debe contener secretos: todo lo que hay en él es legible desde el navegador.
 
-## Funcionalidades
+## Condiciones mínimas de aprobación
 
-| # | Funionalidades principales|
+| # | Condición | Dónde está |
 |---|---|---|
 | 1 | Búsqueda en NewsAPI | Pantalla **Noticias** |
 | 2 | Crear y actualizar una lista de lectura | Pantalla **Listas de lectura** |
