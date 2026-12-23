@@ -9,5 +9,6 @@ namespace NewsApp.Alerts
         public string Title { get; set; } = string.Empty;
         public string Url { get; set; } = string.Empty;
         public DateTime? PublishedAt { get; set; }
+        public string Keyword { get; set; } = string.Empty;
     }
 }

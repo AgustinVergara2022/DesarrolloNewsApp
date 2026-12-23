@@ -11,20 +11,50 @@
     <mat-spinner diameter="40"></mat-spinner>
   </div>
 
-  <div class="cards" *ngIf="!loading && stats">
-    <mat-card>
-      <mat-card-header><mat-card-title>Consultas a la API</mat-card-title></mat-card-header>
-      <mat-card-content><p class="number">{{ stats.totalRequests }}</p></mat-card-content>
-    </mat-card>
+  <ng-container *ngIf="!loading && stats">
+    <h3>Consultas a NewsAPI</h3>
+    <div class="cards">
+      <mat-card>
+        <mat-card-header><mat-card-title>Total</mat-card-title></mat-card-header>
+        <mat-card-content><p class="number">{{ stats.totalRequests }}</p></mat-card-content>
+      </mat-card>
 
-    <mat-card>
-      <mat-card-header><mat-card-title>Alertas</mat-card-title></mat-card-header>
-      <mat-card-content><p class="number">{{ stats.totalAlerts }}</p></mat-card-content>
-    </mat-card>
+      <mat-card>
+        <mat-card-header><mat-card-title>Hoy (UTC)</mat-card-title></mat-card-header>
+        <mat-card-content><p class="number">{{ stats.requestsToday }}</p></mat-card-content>
+      </mat-card>
 
-    <mat-card>
-      <mat-card-header><mat-card-title>Notificaciones</mat-card-title></mat-card-header>
-      <mat-card-content><p class="number">{{ stats.totalNotifications }}</p></mat-card-content>
-    </mat-card>
-  </div>
+      <mat-card>
+        <mat-card-header><mat-card-title>Últimos 7 días</mat-card-title></mat-card-header>
+        <mat-card-content><p class="number">{{ stats.requestsLast7Days }}</p></mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header><mat-card-title>Rechazadas por cupo</mat-card-title></mat-card-header>
+        <mat-card-content><p class="number">{{ stats.rateLimitedRequests }}</p></mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header><mat-card-title>Con otro error</mat-card-title></mat-card-header>
+        <mat-card-content><p class="number">{{ stats.failedRequests }}</p></mat-card-content>
+      </mat-card>
+    </div>
+    <p class="note">
+      Incluye las consultas del buscador y del proceso automático de alertas, desde que se activó el
+      registro.
+    </p>
+
+    <h3>Actividad de la aplicación</h3>
+    <div class="cards">
+      <mat-card>
+        <mat-card-header><mat-card-title>Alertas</mat-card-title></mat-card-header>
+        <mat-card-content><p class="number">{{ stats.totalAlerts }}</p></mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header><mat-card-title>Notificaciones</mat-card-title></mat-card-header>
+        <mat-card-content><p class="number">{{ stats.totalNotifications }}</p></mat-card-content>
+      </mat-card>
+    </div>
+  </ng-container>
 </div>

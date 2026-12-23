@@ -40,6 +40,14 @@ export class AlertService {
       url: '/api/app/alert/notifications',
     },
     { apiName: this.apiName,...config });
+  
+
+  getUserNotifications = (config?: Partial<Rest.Config>) =>
+    this.restService.request<any, AlertNewsDto[]>({
+      method: 'GET',
+      url: '/api/app/alert/user-notifications',
+    },
+    { apiName: this.apiName,...config });
 
   constructor(private restService: RestService) {}
 }

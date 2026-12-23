@@ -5,6 +5,7 @@ export interface AlertNewsDto {
   title?: string;
   url?: string;
   publishedAt?: string;
+  keyword?: string;
 }
 
 export interface AlertNotificationDto {

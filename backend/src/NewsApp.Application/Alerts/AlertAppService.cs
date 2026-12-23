@@ -78,6 +78,40 @@ public class AlertAppService : ApplicationService
             }).ToList();
     }
 
+    // Notificaciones persistidas de todas las alertas del usuario (no consulta NewsAPI)
+    public async Task<List<AlertNewsDto>> GetUserNotificationsAsync()
+    {
+        if (CurrentUser.Id == null)
+        {
+            throw new AbpAuthorizationException("Authentication is required.");
+        }
+
+        var userId = CurrentUser.Id.Value;
+        var alerts = await _alertRepository.GetListAsync(a => a.UserId == userId);
+
+        if (!alerts.Any())
+        {
+            return new List<AlertNewsDto>();
+        }
+
+        var alertIds = alerts.Select(a => a.Id).ToList();
+        var keywords = alerts.ToDictionary(a => a.Id, a => a.Keyword ?? string.Empty);
+
+        var items = await _notificationRepository.GetListAsync(n => alertIds.Contains(n.AlertId));
+
+        return items
+            .OrderByDescending(n => n.PublishedAt)
+            .Select(n => new AlertNewsDto
+            {
+                Id = n.Id,
+                AlertId = n.AlertId,
+                Keyword = keywords[n.AlertId],
+                Title = n.Title,
+                Url = n.Url,
+                PublishedAt = n.PublishedAt
+            }).ToList();
+    }
+
     // Borra la alerta y sus notificaciones (solo el dueño)
     public async Task DeleteAsync(int id)
     {

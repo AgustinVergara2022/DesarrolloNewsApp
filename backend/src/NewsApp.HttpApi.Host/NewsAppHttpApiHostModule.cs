@@ -187,6 +187,8 @@ public class NewsAppHttpApiHostModule : AbpModule
 
     private void ConfigureHttpClients(ServiceConfigurationContext context, IConfiguration configuration)
     {
+        context.Services.AddTransient<ApiAccessLogHandler>();
+
         context.Services.AddHttpClient("NewsApi", client =>
         {
             client.BaseAddress = new Uri(configuration["ExternalNewsApi:BaseUrl"] ?? "https://newsapi.org/v2/");
@@ -196,7 +198,8 @@ public class NewsAppHttpApiHostModule : AbpModule
                 client.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
             }
             client.DefaultRequestHeaders.Add("User-Agent", "NewsApp-Client");
-        });
+        })
+        .AddHttpMessageHandler<ApiAccessLogHandler>();
     }
 
     public override async Task OnApplicationInitializationAsync(
