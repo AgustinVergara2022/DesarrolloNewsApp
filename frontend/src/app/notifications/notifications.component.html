@@ -1,0 +1,36 @@
+<div class="notifications">
+  <div class="header">
+    <h2>Notificaciones</h2>
+    <button mat-button (click)="load()" [disabled]="loading">
+      &#x21bb;
+      Actualizar
+    </button>
+  </div>
+
+  <div class="center" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <p *ngIf="!loading && items.length === 0">
+    Todavía no hay notificaciones. Aparecen cuando el proceso automático detecta noticias nuevas
+    para tus alertas.
+  </p>
+
+  <div class="results" *ngIf="!loading">
+    <mat-card *ngFor="let item of items">
+      <mat-card-header>
+        <mat-card-title>{{ item.title }}</mat-card-title>
+        <mat-card-subtitle>
+          Alerta: {{ item.keyword }}
+          <span *ngIf="item.publishedAt"> · {{ item.publishedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-actions *ngIf="item.url">
+        <a mat-button [href]="item.url" target="_blank" rel="noopener noreferrer">
+          <mat-icon>open_in_new</mat-icon>
+          Leer artículo
+        </a>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

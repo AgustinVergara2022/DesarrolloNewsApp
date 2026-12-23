@@ -46,6 +46,12 @@ const routes: Routes = [
     canActivate: [AuthGuard],
     loadChildren: () => import('./stats/stats.module').then(m => m.StatsModule),
   },
+  {
+    path: 'notifications',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./notifications/notifications.module').then(m => m.NotificationsModule),
+  },
 ];
 
 @NgModule({

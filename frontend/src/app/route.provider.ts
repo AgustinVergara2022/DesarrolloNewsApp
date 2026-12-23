@@ -29,7 +29,7 @@ function configureRoutes(routesService: RoutesService) {
         order: 3,
         layout: eLayoutType.application,
       },
-            {
+      {
         path: '/alerts',
         name: 'Alertas',
         iconClass: 'fas fa-bell',
@@ -37,10 +37,17 @@ function configureRoutes(routesService: RoutesService) {
         layout: eLayoutType.application,
       },
       {
+        path: '/notifications',
+        name: 'Notificaciones',
+        iconClass: 'fas fa-inbox',
+        order: 5,
+        layout: eLayoutType.application,
+      },
+      {
         path: '/stats',
         name: 'Estadísticas',
         iconClass: 'fas fa-chart-bar',
-        order: 5,
+        order: 6,
         layout: eLayoutType.application,
       },
     ]);
