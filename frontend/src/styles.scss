@@ -28,4 +28,31 @@
     transform: translate(-50%, -50%);
   }
 
+  /* Aspecto común de las pantallas propias de NewsApp */
+.home h2,
+.news-search h2,
+.reading-lists h2,
+.detail h2,
+.alerts h2,
+.notifications h2,
+.stats h2 {
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.news-search .mat-mdc-card,
+.reading-lists .mat-mdc-card,
+.detail .mat-mdc-card,
+.alerts .mat-mdc-card,
+.notifications .mat-mdc-card,
+.stats .mat-mdc-card,
+.home .mat-mdc-card {
+  border-radius: 12px;
+}
+
+.reading-lists .mat-mdc-header-cell,
+.alerts .mat-mdc-header-cell {
+  font-weight: 600;
+}
+
 }
