@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\NewsApp.Application\NewsApp.Application.csproj" />
+    <ProjectReference Include="..\..\src\NewsApp.HttpApi\NewsApp.HttpApi.csproj" />
     <ProjectReference Include="..\NewsApp.Domain.Tests\NewsApp.Domain.Tests.csproj" />
   </ItemGroup>
 
