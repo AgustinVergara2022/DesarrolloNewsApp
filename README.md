@@ -139,6 +139,69 @@ global más nueva de `dotnet ef` no es compatible con un proyecto en .NET 7.
   ignorados por Git. No subir claves, contraseñas ni cadenas de conexión al repositorio. El frontend
   no debe contener secretos: todo lo que hay en él es legible desde el navegador.
 
+## Pruebas automatizadas
+
+Las pruebas del backend están en `backend/test/NewsApp.Application.Tests` y se ejecutan con:
+
+```powershell
+cd backend
+dotnet test test\NewsApp.Application.Tests
+```
+
+Usan xUnit, Shouldly y NSubstitute, junto con la infraestructura de pruebas de ABP. Hay tres tipos:
+
+- **Integración (57 pruebas):** ejecutan el método real de un servicio de aplicación sobre una base de
+  datos SQLite en memoria, que se crea de cero para cada prueba, con usuarios simulados. No tocan la
+  base de datos real.
+- **Unitarias (25 pruebas):** aíslan una clase reemplazando sus dependencias por dobles de prueba.
+  Las respuestas de NewsAPI son simuladas, así que **no consumen cupo** ni necesitan internet, y el
+  servicio de listas se simula para probar el controlador.
+- **Verificación de atributos (5 pruebas):** en las demás pruebas la autorización está desactivada,
+  así que estas comprueban por reflexión que los `[Authorize]` estén realmente puestos.
+
+Cada prueba verifica una sola regla de un método y sigue tres pasos: preparar los datos, ejecutar el
+método y comprobar el resultado. Se cubren los casos correctos y los casos de error (sin sesión, otro
+usuario, datos inexistentes).
+
+### Cobertura por método
+
+Las clases de pruebas están en la carpeta indicada de `NewsApp.Application.Tests`.
+
+| Clase probada | Método | Qué se verifica | Pruebas | Tipo |
+|---|---|---|---|---|
+| `ReadingListAppService` (`ReadingLists/`) | `GetListAsync` | solo las listas del usuario; sin sesión lanza excepción | 2 | Integración |
+| | `GetNewsAsync` | noticias en el orden de la lista; otro usuario; lista inexistente | 3 | Integración |
+| | `CreateAsync` | crea con sus noticias en orden; crea vacía | 2 | Integración |
+| | `UpdateAsync` | el dueño actualiza; otro usuario no modifica; inexistente | 3 | Integración |
+| | `DeleteAsync` | el dueño elimina; otro usuario no elimina; inexistente | 3 | Integración |
+| | `AddNewsAsync` | agrega al final; no duplica; noticia inexistente; otro usuario; sin sesión | 5 | Integración |
+| | `RemoveNewsAsync` | quita la noticia; si no estaba no cambia; otro usuario | 3 | Integración |
+| `NewsAppService` (`News/`) | `SearchAsync` | texto vacío; por título; por contenido; ambas; sin coincidencias | 6 | Integración |
+| | `SaveExternalAsync` | guarda y devuelve el `Id`; detecta duplicados (con y sin fecha); otra fecha crea una nueva; contenido nulo; sin título; sin sesión | 8 | Integración |
+| `NewsExternalAppService` (`News/`) | `SearchExternalAsync` | texto vacío no consulta; conversión de artículos; URL e idiomas permitidos; error 429 (cupo), otro error y falla de conexión | 14 | Unitaria |
+| `NewsApiClient` (`Services/`) | `GetArticlesAsync` | conversión de artículos; URL; sin artículos; errores 429 y 500; falla de conexión | 6 | Unitaria |
+| `ApiAccessLogHandler` (`Services/`) | registro de cada consulta a NewsAPI | consulta exitosa; rechazo por cupo; sin respuesta; texto recortado; un fallo al guardar no rompe la consulta | 5 | Integración |
+| `AlertAppService` (`Alerts/`) | `CreateAsync` | guarda con el usuario y su email | 1 | Integración |
+| | `GetNotificationsAsync` | solo las alertas del usuario; sin sesión | 2 | Integración |
+| | `GetNewsAsync` | noticias de la alerta, la más reciente primero; otro usuario; inexistente; sin sesión | 4 | Integración |
+| | `GetUserNotificationsAsync` | noticias de todas sus alertas; usuario sin alertas; sin sesión | 3 | Integración |
+| | `DeleteAsync` | borra la alerta y sus noticias; otro usuario; inexistente; sin sesión | 4 | Integración |
+| `StatsAppService` (`Stats/`) | `GetStatsAsync` | sin datos; alertas y notificaciones globales; consultas por fecha y estado | 3 | Integración |
+| `ReadingListsController` (`Controllers/`) | `CreateAsync`, `UpdateAsync`, `DeleteAsync`, `AddNewsAsync` | cada acción delega en el servicio; las excepciones no se ocultan | 5 | Unitaria |
+| Atributos `[Authorize]` (`Security/`) | servicios y controlador | exigen sesión; el buscador es público | 5 | Verificación |
+
+### Qué no cubren las pruebas automáticas
+
+- **Proceso de alertas (`AlertNewsBackgroundWorker`):** el envío SMTP está dentro del propio método y no
+  se puede reemplazar por un doble de prueba. Se decidió no refactorizarlo para no arriesgar el envío
+  de correos, que funciona. Sus componentes sí están cubiertos (`NewsApiClient`,
+  `ApiAccessLogHandler` y el guardado y la consulta de notificaciones en `AlertAppService`), y el
+  flujo completo se verificó a mano, recibiendo los correos.
+- **Frontend:** no tiene pruebas automáticas; se verificó manualmente.
+- **Diferencias con la base real:** las pruebas usan SQLite y la aplicación usa SQL Server. Por
+  ejemplo, la búsqueda por texto distingue mayúsculas en SQLite pero no en SQL Server, por eso las
+  pruebas no dependen de eso.
+
 ## Condiciones mínimas de aprobación
 
 | # | Condición | Dónde está |
