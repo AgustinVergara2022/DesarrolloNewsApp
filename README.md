@@ -8,16 +8,31 @@ cuando aparecen novedades sobre los temas que le interesan al usuario. Las notic
 
 ## Funcionalidades
 
-- **Búsqueda de noticias** en NewsAPI por palabra clave e idioma, con paginación y enlace al
-  artículo original.
+- **Búsqueda de noticias** en NewsAPI por palabra clave e idioma, con paginación y enlace al artículo
+  original. Los resultados se guardan en memoria durante 10 minutos, así que repetir una búsqueda no
+  consume cupo de NewsAPI. Desde los resultados se puede **crear una alerta** con ese mismo texto.
 - **Listas de lectura** por usuario: crear, renombrar, eliminar, agregar y quitar noticias, y ver el
   contenido de cada lista.
 - **Alertas** por palabra clave: un proceso automático consulta NewsAPI cada 60 minutos, guarda las
   noticias detectadas y envía un correo al usuario.
 - **Notificaciones:** todas las noticias detectadas para las alertas del usuario. Se leen de la base
   de datos, sin consultar la API externa.
+- **Portada** con la actividad del usuario (alertas activas y noticias detectadas) y las estadísticas
+  generales de la aplicación.
 - **Estadísticas de monitoreo:** consultas a NewsAPI (total, de hoy, de los últimos 7 días,
   rechazadas por cupo y con error), cantidad de alertas y de notificaciones.
+
+## Cómo funciona
+
+1. El usuario busca noticias: el backend consulta NewsAPI (con una caché de 10 minutos) y devuelve los
+   resultados.
+2. Desde un resultado puede agregarlo a una lista de lectura (la noticia se guarda en la base) o crear
+   una alerta con ese mismo texto.
+3. Cada 60 minutos, un proceso en segundo plano (`AlertNewsBackgroundWorker`) consulta NewsAPI por
+   cada alerta, guarda en la base las noticias nuevas como notificaciones y envía un correo al usuario.
+4. La pantalla de Notificaciones lee esas noticias de la base, sin volver a consultar NewsAPI.
+5. Cada consulta saliente a NewsAPI se registra (fecha, texto buscado y código de respuesta); con eso
+   se arman las estadísticas de monitoreo.
 
 ## Tecnologías
 
@@ -98,7 +113,8 @@ npx ng serve
 
 La aplicación queda en `http://localhost:4200`. El backend tiene que estar corriendo. Para iniciar
 sesión se usa el usuario `admin` con la contraseña inicial de ABP (ver la documentación de ABP);
-conviene cambiarla antes de publicar la aplicación en un servidor.
+conviene cambiarla antes de publicar la aplicación en un servidor. También se puede crear un usuario
+propio desde la opción de registro de la página de inicio de sesión.
 
 Las listas de lectura, las alertas, las notificaciones y las estadísticas requieren sesión iniciada.
 La búsqueda de noticias se puede usar sin sesión, pero agregar noticias a una lista sí la exige.
@@ -131,6 +147,9 @@ global más nueva de `dotnet ef` no es compatible con un proyecto en .NET 7.
 - **NewsAPI (plan Developer):** 100 consultas por período de 24 horas (50 disponibles cada 12
   horas), noticias con 24 horas de retraso y uso solo para desarrollo y pruebas. Si se agota el
   cupo, el buscador muestra un aviso y el proceso de alertas reintenta en la siguiente pasada.
+- **Caché de búsquedas:** el resultado de cada búsqueda (mismo texto, idioma y tamaño) se guarda 10
+  minutos en la memoria del servidor. Se pierde al reiniciar el backend y no se comparte entre
+  instancias.
 - **Proceso de alertas:** corre cada 60 minutos y hace una consulta a NewsAPI por cada alerta. Esa
   frecuencia está elegida para no agotar el cupo diario.
 - **Estadísticas:** el contador de consultas a NewsAPI empieza desde que se activó el registro de
@@ -153,7 +172,7 @@ Usan xUnit, Shouldly y NSubstitute, junto con la infraestructura de pruebas de A
 - **Integración (57 pruebas):** ejecutan el método real de un servicio de aplicación sobre una base de
   datos SQLite en memoria, que se crea de cero para cada prueba, con usuarios simulados. No tocan la
   base de datos real.
-- **Unitarias (25 pruebas):** aíslan una clase reemplazando sus dependencias por dobles de prueba.
+- **Unitarias (30 pruebas):** aíslan una clase reemplazando sus dependencias por dobles de prueba.
   Las respuestas de NewsAPI son simuladas, así que **no consumen cupo** ni necesitan internet, y el
   servicio de listas se simula para probar el controlador.
 - **Verificación de atributos (5 pruebas):** en las demás pruebas la autorización está desactivada,
@@ -178,7 +197,7 @@ Las clases de pruebas están en la carpeta indicada de `NewsApp.Application.Test
 | | `RemoveNewsAsync` | quita la noticia; si no estaba no cambia; otro usuario | 3 | Integración |
 | `NewsAppService` (`News/`) | `SearchAsync` | texto vacío; por título; por contenido; ambas; sin coincidencias | 6 | Integración |
 | | `SaveExternalAsync` | guarda y devuelve el `Id`; detecta duplicados (con y sin fecha); otra fecha crea una nueva; contenido nulo; sin título; sin sesión | 8 | Integración |
-| `NewsExternalAppService` (`News/`) | `SearchExternalAsync` | texto vacío no consulta; conversión de artículos; URL e idiomas permitidos; error 429 (cupo), otro error y falla de conexión | 14 | Unitaria |
+| `NewsExternalAppService` (`News/`) | `SearchExternalAsync` | texto vacío no consulta; conversión de artículos; URL e idiomas permitidos; error 429 (cupo), otro error y falla de conexión; caché de búsquedas (repetida, mayúsculas, otro idioma, errores sin guardar) | 19 | Unitaria |
 | `NewsApiClient` (`Services/`) | `GetArticlesAsync` | conversión de artículos; URL; sin artículos; errores 429 y 500; falla de conexión | 6 | Unitaria |
 | `ApiAccessLogHandler` (`Services/`) | registro de cada consulta a NewsAPI | consulta exitosa; rechazo por cupo; sin respuesta; texto recortado; un fallo al guardar no rompe la consulta | 5 | Integración |
 | `AlertAppService` (`Alerts/`) | `CreateAsync` | guarda con el usuario y su email | 1 | Integración |
