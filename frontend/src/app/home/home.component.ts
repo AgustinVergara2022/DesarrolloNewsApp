@@ -1,5 +1,7 @@
 import { AuthService, ConfigStateService } from '@abp/ng.core';
 import { Component, OnInit } from '@angular/core';
+import { forkJoin } from 'rxjs';
+import { AlertService } from '../proxy/alert.service';
 import { ApiStatsDto } from '../proxy/stats/models';
 import { StatsService } from '../proxy/stats/stats.service';
 
@@ -17,6 +19,10 @@ interface HomeLink {
 })
 export class HomeComponent implements OnInit {
   stats: ApiStatsDto | null = null;
+
+  // Actividad del usuario que inició sesión
+  myAlerts: number | null = null;
+  myNotifications: number | null = null;
 
   links: HomeLink[] = [
     {
@@ -56,13 +62,24 @@ export class HomeComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private config: ConfigStateService,
-    private statsService: StatsService
+    private statsService: StatsService,
+    private alertService: AlertService
   ) {}
 
   ngOnInit(): void {
-    if (this.hasLoggedIn) {
-      this.statsService.getStats().subscribe(result => (this.stats = result));
+    if (!this.hasLoggedIn) {
+      return;
     }
+
+    this.statsService.getStats().subscribe(result => (this.stats = result));
+
+    forkJoin({
+      alerts: this.alertService.getNotifications(),
+      notifications: this.alertService.getUserNotifications(),
+    }).subscribe(({ alerts, notifications }) => {
+      this.myAlerts = alerts.length;
+      this.myNotifications = notifications.length;
+    });
   }
 
   login() {

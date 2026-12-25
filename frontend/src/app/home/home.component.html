@@ -14,20 +14,37 @@
     </button>
   </section>
 
-  <section class="stats" *ngIf="hasLoggedIn && stats">
-    <div class="stat">
-      <span class="number">{{ stats.totalRequests }}</span>
-      <span class="label">Consultas</span>
-    </div>
-    <div class="stat">
-      <span class="number">{{ stats.totalAlerts }}</span>
-      <span class="label">Alertas</span>
-    </div>
-    <div class="stat">
-      <span class="number">{{ stats.totalNotifications }}</span>
-      <span class="label">Notificaciones</span>
-    </div>
-  </section>
+  <ng-container *ngIf="hasLoggedIn && myAlerts !== null">
+    <h3 class="section-title">Tu actividad</h3>
+    <section class="stats">
+      <a class="stat stat-link" routerLink="/alerts">
+        <span class="number">{{ myAlerts }}</span>
+        <span class="label">Alertas activas</span>
+      </a>
+      <a class="stat stat-link" routerLink="/notifications">
+        <span class="number">{{ myNotifications }}</span>
+        <span class="label">Noticias detectadas</span>
+      </a>
+    </section>
+  </ng-container>
+
+  <ng-container *ngIf="hasLoggedIn && stats">
+    <h3 class="section-title">En toda la aplicación</h3>
+    <section class="stats">
+      <div class="stat">
+        <span class="number">{{ stats.totalRequests }}</span>
+        <span class="label">Consultas</span>
+      </div>
+      <div class="stat">
+        <span class="number">{{ stats.totalAlerts }}</span>
+        <span class="label">Alertas</span>
+      </div>
+      <div class="stat">
+        <span class="number">{{ stats.totalNotifications }}</span>
+        <span class="label">Notificaciones</span>
+      </div>
+    </section>
+  </ng-container>
 
   <section class="links">
     <mat-card *ngFor="let link of links">

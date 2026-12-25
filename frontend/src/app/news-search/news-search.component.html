@@ -21,7 +21,7 @@
   </div>
 
   <p *ngIf="!isAuthenticated" class="hint">
-    Iniciá sesión para poder agregar noticias a tus listas de lectura.
+    Iniciá sesión para poder agregar noticias a tus listas de lectura y crear alertas.
   </p>
 
   <div class="center" *ngIf="loading">
@@ -31,6 +31,14 @@
   <p *ngIf="searched && !loading && news.length === 0">No se encontraron noticias.</p>
 
   <p class="summary" *ngIf="!loading && news.length > 0">{{ news.length }} resultados</p>
+
+  <div class="alert-bar" *ngIf="!loading && searched">
+    <button mat-stroked-button color="primary" (click)="createAlert()" [disabled]="!canCreateAlert">
+      <mat-icon>add_alert</mat-icon>
+      Crear alerta con esta búsqueda
+    </button>
+    <span class="hint">Te avisamos por correo cuando aparezcan noticias nuevas sobre "{{ lastQuery }}".</span>
+  </div>
 
   <div class="results" *ngIf="!loading">
     <mat-card *ngFor="let item of pagedNews" class="news-card">

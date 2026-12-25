@@ -1,10 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ConfigStateService } from '@abp/ng.core';
 import { PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
 import { finalize, switchMap } from 'rxjs/operators';
+import { AlertService } from '../proxy/alert.service';
+import { AlertNotificationDto } from '../proxy/alerts/models';
 import { NewsExternalService } from '../proxy/news/news-external.service';
 import { NewsService } from '../proxy/news/news.service';
 import { NewsDto } from '../proxy/news/models';
@@ -33,20 +36,29 @@ export class NewsSearchComponent implements OnInit {
 
   news: NewsDto[] = [];
   lists: ReadingListDto[] = [];
+  alerts: AlertNotificationDto[] = [];
+  lastQuery = ''; // texto de la última búsqueda realizada
   loading = false;
   searched = false;
   adding = false;
+  creatingAlert = false;
 
   constructor(
     private newsExternalService: NewsExternalService,
     private newsService: NewsService,
     private readingListService: ReadingListService,
+    private alertService: AlertService,
     private config: ConfigStateService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private router: Router
   ) {}
 
   get isAuthenticated(): boolean {
     return !!this.config.getDeep('currentUser.isAuthenticated');
+  }
+
+  get canCreateAlert(): boolean {
+    return this.isAuthenticated && !!this.lastQuery && !this.creatingAlert;
   }
 
   get pagedNews(): NewsDto[] {
@@ -57,6 +69,7 @@ export class NewsSearchComponent implements OnInit {
   ngOnInit(): void {
     if (this.isAuthenticated) {
       this.readingListService.getList().subscribe(result => (this.lists = result));
+      this.alertService.getNotifications().subscribe(result => (this.alerts = result));
     }
   }
 
@@ -73,6 +86,7 @@ export class NewsSearchComponent implements OnInit {
       .pipe(finalize(() => (this.loading = false)))
       .subscribe(result => {
         this.news = result.map(n => ({ ...n, content: this.cleanText(n.content) }));
+        this.lastQuery = text;
         this.searched = true;
       });
   }
@@ -105,6 +119,41 @@ export class NewsSearchComponent implements OnInit {
         this.lists = this.lists.map(l => (l.id === updated.id ? updated : l));
         this.snackBar.open(`Noticia agregada a "${list.name}"`, 'Cerrar', { duration: 3000 });
       });
+  }
+
+  // Crea una alerta con el texto de la última búsqueda
+  createAlert(): void {
+    const keyword = this.lastQuery;
+    if (!keyword) {
+      return;
+    }
+
+    const alreadyExists = this.alerts.some(
+      a => (a.keyword ?? '').toLowerCase() === keyword.toLowerCase()
+    );
+    if (alreadyExists) {
+      this.showAlertMessage(`Ya tenés una alerta para "${keyword}"`);
+      return;
+    }
+
+    this.creatingAlert = true;
+    this.alertService
+      .create(keyword)
+      .pipe(
+        switchMap(() => this.alertService.getNotifications()),
+        finalize(() => (this.creatingAlert = false))
+      )
+      .subscribe(alerts => {
+        this.alerts = alerts;
+        this.showAlertMessage(`Alerta creada para "${keyword}"`);
+      });
+  }
+
+  private showAlertMessage(message: string): void {
+    this.snackBar
+      .open(message, 'Ver alertas', { duration: 5000 })
+      .onAction()
+      .subscribe(() => this.router.navigate(['/alerts']));
   }
 
   // Quita la marca "[+1234 chars]" de NewsAPI, restos de HTML y espacios de más

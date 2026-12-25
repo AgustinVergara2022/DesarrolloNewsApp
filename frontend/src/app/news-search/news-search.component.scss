@@ -14,10 +14,22 @@
   flex: 1;
 }
 
+.language-field {
+  width: 160px;
+}
+
 .hint,
 .summary {
   opacity: 0.7;
   margin: 0 0 0.75rem;
+}
+
+.alert-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
 }
 
 .center {
@@ -46,6 +58,7 @@
 .content {
   display: -webkit-box;
   -webkit-line-clamp: 4;
+  line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.6;
@@ -54,8 +67,4 @@
 
 mat-paginator {
   margin-top: 1rem;
-}
-
-.language-field {
-  width: 160px;
 }
